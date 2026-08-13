@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Base                                                               */
+/* ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    --brand-green: #008f68;
+    --brand-dark: #006b4f;
+    --brand-navy: #12345b;
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white text-brand-ink font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::selection {
+    @apply bg-brand-100 text-brand-900;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                         */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .container-px {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .section {
+    @apply py-16 sm:py-20 lg:py-28;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700;
+  }
+
+  .h-display {
+    @apply font-display text-3xl font-extrabold leading-tight tracking-tight text-brand-navy sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift focus-visible:ring-brand-400;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-white px-6 py-3.5 text-sm font-semibold text-brand-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 focus-visible:ring-brand-400;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:ring-white/60;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reactstrap compatibility (structure only — visuals are Tailwind)   */
+/* ------------------------------------------------------------------ */
+.modal.fade {
+  transition: opacity 0.2s ease-out;
+  opacity: 0;
+}
+.modal.fade.show {
+  opacity: 1;
+}
+.modal {
+  @apply fixed inset-0 z-[1100] overflow-y-auto;
+}
+.modal-dialog {
+  @apply relative mx-auto my-8 w-[calc(100%-2rem)] max-w-lg;
+}
+.modal-dialog.modal-lg {
+  @apply max-w-2xl;
+}
+.modal-content {
+  @apply relative flex flex-col rounded-2xl border border-brand-100 bg-white shadow-lift;
+}
+.modal-header {
+  @apply flex items-start justify-between gap-4 rounded-t-2xl border-b border-brand-50 p-6;
+}
+.modal-body {
+  @apply flex-1 p-6;
+}
+.modal-footer {
+  @apply flex items-center justify-end gap-3 rounded-b-2xl border-t border-brand-50 px-6 py-4;
+}
+.modal-backdrop.fade {
+  transition: opacity 0.2s ease-out;
+  opacity: 0;
+}
+.modal-backdrop.fade.show {
+  opacity: 1;
+}
+.modal-backdrop {
+  @apply fixed inset-0 z-[1090] bg-brand-navy/60;
+}
+.modal-backdrop.show {
+  @apply bg-brand-navy/60;
+}
+
+/* Reactstrap collapse — lightweight height transition without Bootstrap CSS */
+.collapse:not(.show) {
+  display: none;
+}
+.collapsing {
+  @apply h-0 overflow-hidden transition-[height] duration-300 ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collapsing {
+    transition: none;
+  }
+}
+
+/* Bootstrap icons alignment fix */
+.bi {
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll reveal                                                      */
+/* ------------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-drift {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                          */
+/* ------------------------------------------------------------------ */
+.text-balance {
+  text-wrap: balance;
+}
+
+.hero-grid-bg {
+  background-image:
+    linear-gradient(rgba(18, 52, 91, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 52, 91, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.card-hover {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 2px 4px rgba(23, 33, 43, 0.05), 0 20px 44px -18px rgba(0, 143, 104, 0.3);
+  border-color: #b3e6d8;
+}

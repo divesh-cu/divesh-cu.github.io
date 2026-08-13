@@ -1,0 +1,94 @@
+# Purvanchal Teleradiology Services — Website
+
+A premium, responsive B2B marketing website for **Purvanchal Teleradiology Services Pvt. Ltd.** — a teleradiology partner for hospitals, diagnostic centres, clinics and healthcare institutions.
+
+Built with **React + TypeScript + Vite + Tailwind CSS + Reactstrap**.
+
+## Features
+
+- Single-page marketing site with all key sections:
+  Hero, Key Highlights, *What is Teleradiology?*, About, Services & Specialties, Why Choose Us, How It Works, Imaging Modalities, 24×7 Coverage, Subspecialty Expertise, Contact + B2B enquiry form.
+- Sticky, scroll-compacting navbar (Reactstrap `Navbar`/`Collapse`) with mobile menu.
+- Partnership enquiry modal (Reactstrap `Modal`) with service pre-selection from service cards.
+- Frontend-validated lead form (Reactstrap `Form`/`Input`/`FormFeedback`), submission isolated behind a swappable API/email service.
+- Scroll-reveal animations that respect `prefers-reduced-motion`.
+- SEO meta tags, Open Graph / Twitter cards, favicon and JSON-LD structured data.
+- Fully responsive (320px → wide desktop), keyboard-accessible, semantic HTML.
+
+## Tech Stack
+
+| Purpose        | Choice                                        |
+| -------------- | --------------------------------------------- |
+| Framework      | React 18 + TypeScript                         |
+| Build tool     | Vite 5                                        |
+| Styling        | Tailwind CSS 3 (primary), custom `index.css`  |
+| Components     | Reactstrap 9 (Navbar, Collapse, Modal, Forms) |
+| Icons          | Bootstrap Icons                               |
+| Routing        | React Router 6 (single route, ready for more) |
+
+## Getting Started
+
+Requirements: Node 18+, npm 9+.
+
+```bash
+npm install
+npm run dev        # start dev server (prints local URL)
+npm run build      # typecheck + production build to dist/
+npm run preview    # preview the production build
+npm run typecheck  # TypeScript check only
+```
+
+## Project Structure
+
+```text
+src/
+  components/        Reusable UI: SiteNavbar, Hero, SectionHeading, cards, ContactForm,
+                     EnquiryModal, Footer, Logo, Reveal (scroll animation), Icon
+  sections/          Page sections that compose data + components
+  data/              All business content lives here (single source of truth)
+    services.ts       6 specialties
+    highlights.ts     10 key highlights
+    imaging.ts        MRI / CT / X-Ray modalities
+    differentiators.ts  Why Choose Us
+    process.ts        How It Works steps
+    subspecialties.ts Neurology / Oncology / London, UK opinion
+    contact.ts        Phones, email, address, enquiry service options
+    navigation.ts     Nav links
+    images.ts         Centralised image registry with alt text
+    config.ts         Site name, tagline, link anchors
+  services/          enquiry.ts — submission abstraction (swap backend here)
+  pages/             Home.tsx
+  utils/             cn.ts class-name helper
+public/images/       Local healthcare imagery
+```
+
+## Styling Strategy
+
+Tailwind CSS is the **primary** styling/layout system. Reactstrap components are used for behaviour and structure (mobile menu collapse, modal, form controls) and are styled with Tailwind classes. A small compatibility layer in `src/index.css` provides the necessary structural styles (modal positioning, collapse transition) **without** importing the full Bootstrap stylesheet, so the two systems never fight.
+
+Brand palette (in `tailwind.config.js` under `brand`): `#008F68` green, `#006B4F` dark green, `#00A889` teal, `#12345B` navy, `#F3FAF8` light background, `#667085` muted text.
+
+## Content Rules
+
+All content is derived from the company's own material (the "Purvanchal Teleradiology" PDF). To keep the site trustworthy and compliant:
+
+- **No** invented doctors, photos, qualifications, statistics, hospitals partnerships, accreditations, or testimonials.
+- The fee table in the source is blank — the site shows **"Professional fees available on request"** and only an enquiry CTA.
+- The **99.5% accuracy** claim from the source cover is shown only with the note *"as stated in the company's own material."*
+- To change anything (services, phones, addresses, images), edit the corresponding file in `src/data/` — no component changes required.
+
+## Enquiry Form / Backend
+
+`src/services/enquiry.ts` currently simulates a successful submission so the form works end-to-end. To go live, replace the internals of `submitEnquiry(payload)` with a real API/email/CRM request, keeping the same return type:
+
+```ts
+export async function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryResult>
+```
+
+## Images
+
+Radiology/MRI imagery is stored locally in `public/images/` (royalty-free stock photography). URLs and alt text are centralised in `src/data/images.ts`, so images can be swapped by editing one file.
+
+## Deployment
+
+Build with `npm run build`, then deploy the `dist/` folder to any static host. Because this uses a single HTML + hashed assets build, it deploys cleanly to GitHub Pages, Netlify, Vercel, etc. The canonical/OG URLs in `index.html` reference a placeholder domain — update them before going live.
