@@ -39,7 +39,7 @@ export function SectionHeading({
       )}
       <h2
         className={cn(
-          'mt-5 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]',
+          'mt-5 font-sans text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]',
           isDark ? 'text-white' : 'text-brand-navy',
         )}
       >

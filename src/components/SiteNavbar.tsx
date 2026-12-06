@@ -12,6 +12,12 @@ interface NavbarProps {
 export function SiteNavbar({ onPartnerClick }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    const preference = window.localStorage.getItem('ptr-theme');
+    return preference
+      ? preference === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -20,15 +26,17 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-dark', isDark);
+    window.localStorage.setItem('ptr-theme', isDark ? 'dark' : 'light');
+  }, [isDark]);
+
   const close = () => setIsOpen(false);
 
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-[1000] transition-all duration-300',
-        scrolled || isOpen
-          ? 'border-b border-brand-100 bg-white/90 shadow-[0_4px_20px_rgba(23,33,43,0.06)] backdrop-blur-xl'
-          : 'border-b border-transparent bg-transparent',
+        'fixed inset-x-0 top-3 z-[1000] transition-all duration-300',
       )}
     >
       <Navbar
@@ -36,8 +44,10 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
         expand="lg"
         container={false}
         className={cn(
-          'container-px transition-all duration-300',
-          scrolled ? 'py-2.5' : 'py-4 lg:py-5',
+          'container-px rounded-2xl border bg-white/85 shadow-[0_8px_32px_rgba(18,35,62,0.08)] backdrop-blur-xl transition-all duration-300',
+          scrolled || isOpen
+            ? 'border-brand-100 py-2'
+            : 'border-white/70 py-2.5 lg:py-3',
         )}
       >
         <div className="flex w-full items-center justify-between gap-4">
@@ -48,7 +58,7 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
               <a
                 key={item.label}
                 href={item.href}
-                className="rounded-lg px-3.5 py-2 text-[15px] font-medium text-brand-ink/80 transition-colors hover:bg-brand-50 hover:text-brand-green"
+                className="whitespace-nowrap rounded-lg px-3.5 py-2 text-[15px] font-medium text-brand-ink/80 transition-colors hover:bg-brand-50 hover:text-brand-green"
               >
                 {item.label}
               </a>
@@ -56,9 +66,19 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsDark((value) => !value)}
+              aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+              title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-100 bg-brand-50 text-brand-700 transition-colors hover:bg-brand-100"
+            >
+              <Icon name={isDark ? 'bi-sun-fill' : 'bi-moon-stars-fill'} />
+            </button>
+
             <a
               href="tel:+919369061397"
-              className="hidden items-center gap-2 rounded-xl border border-brand-200 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50 md:inline-flex lg:hidden xl:inline-flex"
+              className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-brand-200 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50 md:inline-flex lg:hidden xl:inline-flex"
               aria-label="Call Purvanchal Teleradiology on 9369061397"
             >
               <Icon name="bi-telephone-fill" className="text-brand-green" />
@@ -68,7 +88,7 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
             <button
               type="button"
               onClick={onPartnerClick}
-              className="hidden rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift sm:inline-flex"
+              className="hidden whitespace-nowrap rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift sm:inline-flex"
             >
               Partner With Us
             </button>
@@ -76,7 +96,7 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
             <NavbarToggler
               onClick={() => setIsOpen((v) => !v)}
               aria-label="Toggle navigation menu"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-200 bg-white p-0 text-brand-navy lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-white p-0 text-brand-navy lg:hidden"
             >
               <svg
                 width="22"
@@ -112,14 +132,14 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
         >
           <Nav
             navbar
-            className="mt-4 gap-1 border-t border-brand-100 pt-4 lg:hidden"
+            className="mt-3 gap-1 border-t border-brand-100 pt-3 lg:hidden"
           >
             {navigation.map((item) => (
               <NavItem key={item.label}>
                 <a
                   href={item.href}
                   onClick={close}
-                  className="block rounded-lg px-3.5 py-2.5 text-[15px] font-medium text-brand-ink/85 transition-colors hover:bg-brand-50 hover:text-brand-green"
+                  className="block whitespace-nowrap rounded-lg px-3.5 py-2.5 text-[15px] font-medium text-brand-ink/85 transition-colors hover:bg-brand-50 hover:text-brand-green"
                 >
                   {item.label}
                 </a>

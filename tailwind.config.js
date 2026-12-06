@@ -1,27 +1,28 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
         brand: {
-          green: '#008F68',
-          dark: '#006B4F',
-          teal: '#00A889',
-          navy: '#12345B',
-          ink: '#17212B',
-          muted: '#667085',
-          mist: '#F3FAF8',
-          50: '#eefaf6',
-          100: '#d8f3eb',
-          200: '#b3e6d8',
-          300: '#83d4bf',
-          400: '#4dbba0',
-          500: '#00a889',
-          600: '#008f68',
-          700: '#006b4f',
-          800: '#0a5a44',
-          900: '#0b3f32',
+          green: '#2D73D5',
+          dark: '#1D56A8',
+          teal: '#63A5EC',
+          navy: '#121D30',
+          ink: '#1C2738',
+          muted: '#68778C',
+          mist: '#F4F7FC',
+          50: '#EEF5FF',
+          100: '#DDEBFC',
+          200: '#C4DBF7',
+          300: '#9CC3F0',
+          400: '#70A5E7',
+          500: '#4A8BDE',
+          600: '#2D73D5',
+          700: '#1D56A8',
+          800: '#194985',
+          900: '#173D6D',
         },
       },
       fontFamily: {
@@ -29,9 +30,9 @@ export default {
         display: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(23, 33, 43, 0.04), 0 8px 24px -12px rgba(23, 33, 43, 0.12)',
-        lift: '0 2px 4px rgba(23, 33, 43, 0.05), 0 16px 40px -16px rgba(0, 143, 104, 0.28)',
-        glow: '0 0 0 4px rgba(0, 143, 104, 0.18)',
+        card: '0 1px 2px rgba(20, 33, 53, 0.04), 0 10px 28px -14px rgba(20, 33, 53, 0.16)',
+        lift: '0 4px 8px rgba(20, 33, 53, 0.06), 0 22px 50px -20px rgba(45, 115, 213, 0.28)',
+        glow: '0 0 0 4px rgba(45, 115, 213, 0.18)',
       },
       keyframes: {
         'fade-up': {
