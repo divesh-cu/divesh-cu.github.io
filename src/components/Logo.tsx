@@ -17,7 +17,7 @@ export function Logo({ tone = 'dark', compact = false, className }: LogoProps) {
       )}
       aria-label="Purvanchal Teleradiology Services — back to top"
     >
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-green to-brand-teal shadow-card">
+      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#008f68] to-[#00a889] shadow-card">
         <svg
           width="26"
           height="26"

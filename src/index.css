@@ -7,20 +7,19 @@
 /* ------------------------------------------------------------------ */
 @layer base {
   :root {
-    --brand-green: #008f68;
-    --brand-dark: #006b4f;
-    --brand-navy: #12345b;
     color-scheme: light;
   }
 
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    background: #fff;
   }
 
   body {
     @apply bg-white text-brand-ink font-sans antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 240ms ease, color 240ms ease;
   }
 
   ::selection {
@@ -37,31 +36,31 @@
 /* ------------------------------------------------------------------ */
 @layer components {
   .container-px {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10;
   }
 
   .section {
-    @apply py-16 sm:py-20 lg:py-28;
+    @apply py-20 sm:py-24 lg:py-32;
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700;
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-700;
   }
 
   .h-display {
-    @apply font-display text-3xl font-extrabold leading-tight tracking-tight text-brand-navy sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12];
+    @apply font-sans text-3xl font-semibold leading-tight tracking-[-0.035em] text-brand-navy sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12];
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift focus-visible:ring-brand-400;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-green px-6 py-3.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift focus-visible:ring-brand-400;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-white px-6 py-3.5 text-sm font-semibold text-brand-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 focus-visible:ring-brand-400;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 bg-white px-6 py-3.5 text-sm font-semibold text-brand-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 focus-visible:ring-brand-400;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:ring-white/60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:ring-white/60;
   }
 }
 
@@ -163,9 +162,9 @@
 
 .hero-grid-bg {
   background-image:
-    linear-gradient(rgba(18, 52, 91, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(18, 52, 91, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(rgba(24, 55, 98, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24, 55, 98, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 .card-hover {
@@ -176,6 +175,101 @@
 }
 .card-hover:hover {
   transform: translateY(-6px);
-  box-shadow: 0 2px 4px rgba(23, 33, 43, 0.05), 0 20px 44px -18px rgba(0, 143, 104, 0.3);
-  border-color: #b3e6d8;
+  box-shadow: 0 4px 8px rgba(20, 33, 53, 0.06), 0 24px 48px -20px rgba(45, 115, 213, 0.24);
+  border-color: #c4dbf7;
+}
+
+.theme-dark {
+  color-scheme: dark;
+  background: #0b1220;
+}
+
+.theme-dark body {
+  background-color: #0b1220;
+  color: #e4ebf5;
+}
+
+.theme-dark .bg-white {
+  background-color: #101a2b !important;
+}
+
+.theme-dark .bg-brand-mist {
+  background-color: #0d1728 !important;
+}
+
+.theme-dark .bg-brand-50 {
+  background-color: #17263d !important;
+}
+
+.theme-dark .bg-brand-100 {
+  background-color: #21334e !important;
+}
+
+.theme-dark .border-brand-50,
+.theme-dark .border-brand-100,
+.theme-dark .border-brand-200 {
+  border-color: #263750 !important;
+}
+
+.theme-dark .text-brand-navy,
+.theme-dark .text-brand-ink {
+  color: #e4ebf5 !important;
+}
+
+.theme-dark .text-brand-muted {
+  color: #a0aec0 !important;
+}
+
+.theme-dark .text-brand-ink\/70 {
+  color: rgb(228 235 245 / 0.7) !important;
+}
+
+.theme-dark .text-brand-ink\/80,
+.theme-dark .text-brand-ink\/85 {
+  color: rgb(228 235 245 / 0.85) !important;
+}
+
+.theme-dark .text-brand-green {
+  color: #78aff2 !important;
+}
+
+.theme-dark .bg-brand-green {
+  background-color: #2d73d5 !important;
+}
+
+.theme-dark .bg-brand-50\/60 {
+  background-color: rgb(23 38 61 / 0.6) !important;
+}
+
+.theme-dark [class~='bg-brand-mist/60'] {
+  background-color: rgb(13 23 40 / 0.75) !important;
+}
+
+.theme-dark [class~='bg-white/80'],
+.theme-dark [class~='bg-white/85'],
+.theme-dark [class~='bg-white/90'],
+.theme-dark [class~='bg-white/95'] {
+  background-color: rgb(16 26 43 / 0.94) !important;
+}
+
+.theme-dark #home {
+  background: linear-gradient(180deg, #0d1728 0%, #101a2b 68%, #0b1220 100%) !important;
+}
+
+.theme-dark #home .hero-orb-primary {
+  background-image: linear-gradient(135deg, rgb(45 115 213 / 0.28), rgb(23 38 61 / 0.14));
+}
+
+.theme-dark #home .hero-orb-secondary {
+  background-image: linear-gradient(135deg, rgb(31 62 107 / 0.24), rgb(11 18 32 / 0));
+}
+
+.theme-dark #home .hero-grid-bg {
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
 }

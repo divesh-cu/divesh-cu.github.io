@@ -27,9 +27,11 @@ export function useEnquiry(): EnquiryContextValue {
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [initialService, setInitialService] = useState<string | undefined>(undefined);
+  const [formVersion, setFormVersion] = useState(0);
 
   const open = useCallback((service?: string) => {
     setInitialService(service);
+    setFormVersion((version) => version + 1);
     setIsOpen(true);
   }, []);
   const close = useCallback(() => setIsOpen(false), []);
@@ -66,7 +68,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
           </button>
         </div>
         <div className="modal-body">
-          <ContactForm variant="compact" initialService={initialService} onSuccess={close} />
+          <ContactForm key={formVersion} variant="compact" initialService={initialService} onSuccess={close} />
         </div>
       </Modal>
     </EnquiryContext.Provider>
