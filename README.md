@@ -91,4 +91,4 @@ Radiology/MRI imagery is stored locally in `public/images/` (royalty-free stock 
 
 ## Deployment
 
-Build with `npm run build`, then deploy the `dist/` folder to any static host. Because this uses a single HTML + hashed assets build, it deploys cleanly to GitHub Pages, Netlify, Vercel, etc. The canonical/OG URLs in `index.html` reference a placeholder domain — update them before going live.
+Pushing to `main` triggers the GitHub Actions workflow in `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to GitHub Pages. The site is served at **https://ptservices.in**; the custom domain is set under **Settings → Pages → Custom domain** and its DNS records are managed at GoDaddy. `public/CNAME` is kept as a record of the domain for non-Actions deployments.
