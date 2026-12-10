@@ -7,9 +7,10 @@ import { Icon } from '@/components/Icon';
 
 interface NavbarProps {
   onPartnerClick: () => void;
+  onDemoClick: () => void;
 }
 
-export function SiteNavbar({ onPartnerClick }: NavbarProps) {
+export function SiteNavbar({ onPartnerClick, onDemoClick }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
@@ -87,10 +88,10 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
 
             <button
               type="button"
-              onClick={onPartnerClick}
+              onClick={onDemoClick}
               className="hidden whitespace-nowrap rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift sm:inline-flex"
             >
-              Partner With Us
+              Request a Demo
             </button>
 
             <NavbarToggler
@@ -150,9 +151,21 @@ export function SiteNavbar({ onPartnerClick }: NavbarProps) {
                 type="button"
                 onClick={() => {
                   close();
-                  onPartnerClick();
+                  onDemoClick();
                 }}
                 className="w-full rounded-xl bg-brand-green px-5 py-3 text-center text-sm font-semibold text-white shadow-card transition-colors hover:bg-brand-dark"
+              >
+                Request a Demo
+              </button>
+            </NavItem>
+            <NavItem>
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  onPartnerClick();
+                }}
+                className="w-full rounded-xl border border-brand-200 bg-white px-5 py-3 text-center text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
               >
                 Partner With Us
               </button>

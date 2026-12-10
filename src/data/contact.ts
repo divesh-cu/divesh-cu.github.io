@@ -14,7 +14,7 @@ export const contact = {
   contactPerson: 'Diwesh Kumar Rai',
   phones: [
     { display: '9369061397', tel: '+919369061397' },
-    { display: '9026801117', tel: '+919026801117' },
+    { display: '7753811147', tel: '+917753811147' },
   ] satisfies Phone[],
   email: 'diwesh.purvanchaldiagnostic@gmail.com',
   address: {
