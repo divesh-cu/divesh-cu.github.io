@@ -18,7 +18,7 @@ export const images = {
   },
   aboutWorkstation: {
     src: '/images/about-workstation.jpg',
-    alt: 'Radiology images displayed on a medical review monitor',
+    alt: 'Radiology professional attending to a patient beside an MRI scanner',
     width: 1400,
     height: 933,
   },

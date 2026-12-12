@@ -1,5 +1,7 @@
 import { Hero } from '@/components/Hero';
 import { HighlightsSection } from '@/sections/HighlightsSection';
+import { NetworkStatsSection } from '@/sections/NetworkStatsSection';
+import { AIBenefitsSection } from '@/sections/AIBenefitsSection';
 import { WhatIsTeleradiologySection } from '@/sections/WhatIsTeleradiologySection';
 import { AboutSection } from '@/sections/AboutSection';
 import { ServicesSection } from '@/sections/ServicesSection';
@@ -15,17 +17,19 @@ export function Home() {
   return (
     <main id="main">
       <Hero />
+      <NetworkStatsSection />
+      <AIBenefitsSection />
+      <HowItWorksSection />
       <HighlightsSection />
       <WhatIsTeleradiologySection />
       <AboutSection />
       <ServicesSection />
       <WhyChooseUsSection />
-      <HowItWorksSection />
       <ImagingSection />
       <CoverageSection />
       <SubspecialtySection />
-      <CTASection />
       <ContactSection />
+      <CTASection />
     </main>
   );
 }

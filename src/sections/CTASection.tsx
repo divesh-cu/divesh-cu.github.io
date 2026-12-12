@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { useEnquiry } from '@/components/EnquiryModal';
 
 export function CTASection() {
-  const { openEnquiry } = useEnquiry();
+  const { openEnquiry, openDemoRequest } = useEnquiry();
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-brand-green to-brand-dark py-16 sm:py-20">
@@ -28,8 +28,16 @@ export function CTASection() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
+                onClick={openDemoRequest}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-brand-dark shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                Request a Demo
+                <Icon name="bi-arrow-right" />
+              </button>
+              <button
+                type="button"
                 onClick={() => openEnquiry()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-dark shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+                className="btn-ghost"
               >
                 Partner With Us
                 <Icon name="bi-arrow-right" />

@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer';
 import { Home } from '@/pages/Home';
 
 function Layout() {
-  const { openEnquiry } = useEnquiry();
+  const { openEnquiry, openDemoRequest } = useEnquiry();
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
@@ -15,7 +15,10 @@ function Layout() {
       >
         Skip to main content
       </a>
-      <SiteNavbar onPartnerClick={() => openEnquiry()} />
+      <SiteNavbar
+        onPartnerClick={() => openEnquiry()}
+        onDemoClick={openDemoRequest}
+      />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="*" element={<Home />} />

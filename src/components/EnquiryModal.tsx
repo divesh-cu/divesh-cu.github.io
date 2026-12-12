@@ -9,9 +9,11 @@ import {
 import { Modal } from 'reactstrap';
 import { Icon } from '@/components/Icon';
 import { ContactForm } from '@/components/ContactForm';
+import { RequestDemoModal } from '@/components/RequestDemoModal';
 
 interface EnquiryContextValue {
   openEnquiry: (service?: string) => void;
+  openDemoRequest: () => void;
 }
 
 const EnquiryContext = createContext<EnquiryContextValue | null>(null);
@@ -28,6 +30,8 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [initialService, setInitialService] = useState<string | undefined>(undefined);
   const [formVersion, setFormVersion] = useState(0);
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const [demoFormVersion, setDemoFormVersion] = useState(0);
 
   const open = useCallback((service?: string) => {
     setInitialService(service);
@@ -35,8 +39,16 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
     setIsOpen(true);
   }, []);
   const close = useCallback(() => setIsOpen(false), []);
+  const openDemoRequest = useCallback(() => {
+    setDemoFormVersion((version) => version + 1);
+    setIsDemoOpen(true);
+  }, []);
+  const closeDemoRequest = useCallback(() => setIsDemoOpen(false), []);
 
-  const value = useMemo(() => ({ openEnquiry: open }), [open]);
+  const value = useMemo(
+    () => ({ openEnquiry: open, openDemoRequest }),
+    [open, openDemoRequest],
+  );
 
   return (
     <EnquiryContext.Provider value={value}>
@@ -71,6 +83,11 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
           <ContactForm key={formVersion} variant="compact" initialService={initialService} onSuccess={close} />
         </div>
       </Modal>
+      <RequestDemoModal
+        key={demoFormVersion}
+        isOpen={isDemoOpen}
+        onClose={closeDemoRequest}
+      />
     </EnquiryContext.Provider>
   );
 }
