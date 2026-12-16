@@ -16,7 +16,7 @@ export const contact = {
     { display: '9369061397', tel: '+919369061397' },
     { display: '7753811147', tel: '+917753811147' },
   ] satisfies Phone[],
-  email: 'diwesh.purvanchaldiagnostic@gmail.com',
+  email: 'admin@ptservices.in',
   address: {
     line1: 'Fatima Hospital By-Pass Rd',
     line2: 'Rail Vihar Ph-2 Colony',
