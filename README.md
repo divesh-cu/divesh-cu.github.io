@@ -11,8 +11,8 @@ Built with **React + TypeScript + Vite + Tailwind CSS + Reactstrap**.
 - Original CSS/SVG radiology-network animation in the hero; no third-party video asset, and motion is disabled for `prefers-reduced-motion`.
 - Sticky, scroll-compacting navbar (Reactstrap `Navbar`/`Collapse`) with mobile menu, saved light/dark theme preference, and a dedicated Request a Demo action.
 - Partnership enquiry modal (Reactstrap `Modal`) with service pre-selection from service cards.
-- Frontend-validated partnership enquiry form (Reactstrap `Form`/`Input`/`FormFeedback`) and a separate validated demo-request modal.
-- Demo requests use a typed service adapter. Until a backend is connected, valid submissions receive an explicit unavailable message and direct contact options—never a success confirmation.
+- Shared, frontend-validated partnership and demo-request forms, including required contact details and consistent phone/email rules.
+- Real form delivery through Web3Forms to `admin@ptservices.in`, with reference IDs, direct reply-to addresses, and clear failure handling.
 - Scroll-reveal animations that respect `prefers-reduced-motion`.
 - SEO meta tags, Open Graph / Twitter cards, favicon and JSON-LD structured data.
 - Fully responsive (320px → wide desktop), keyboard-accessible, semantic HTML.
@@ -59,9 +59,9 @@ src/
     images.ts         Centralised image registry with alt text
     config.ts         Site name, tagline, link anchors
     network.ts        Approved network statistics and AI benefit content
-  services/          enquiry.ts — submission abstraction (swap backend here)
+  services/          enquiry.ts, demoRequest.ts, web3forms.ts (shared sender)
   pages/             Home.tsx
-  utils/             cn.ts class-name helper
+  utils/             cn.ts class-name helper, validation.ts (shared form validators)
 public/images/       Local healthcare imagery
 ```
 
@@ -82,15 +82,22 @@ All content is derived from the company's own material (the "Purvanchal Teleradi
 - The **99.5% accuracy** claim from the source cover is shown only with the note *"as stated in the company's own material."*
 - To change anything (services, phones, addresses, images), edit the corresponding file in `src/data/` — no component changes required.
 
-## Enquiry Form / Backend
+## Forms & Email Delivery (Web3Forms)
 
-`src/services/enquiry.ts` currently simulates a successful submission so the form works end-to-end. To go live, replace the internals of `submitEnquiry(payload)` with a real API/email/CRM request, keeping the same return type:
+Both forms send through a shared browser-side Web3Forms sender: browser → Web3Forms API → email to `admin@ptservices.in`. The access key is public by design and is inlined at build time from `VITE_WEB3FORMS_ACCESS_KEY`.
 
-```ts
-export async function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryResult>
-```
+One-time setup:
 
-The separate demo-request flow is in `src/services/demoRequest.ts`. It currently returns an explicit “not connected” result rather than simulating a successful submission. Replace that adapter with a real backend request before enabling successful demo confirmations.
+1. Create a Web3Forms access key using `admin@ptservices.in` and verify the email sent to that inbox.
+2. Add a GitHub Actions repository secret named `VITE_WEB3FORMS_ACCESS_KEY` under **Settings → Secrets and variables → Actions**.
+3. For local development, create `.env.local` (gitignored) with `VITE_WEB3FORMS_ACCESS_KEY=<key>`.
+4. Deploy and test both forms, then check the spam folder and mark Web3Forms notifications as “Not spam” if needed.
+
+Changing the recipient requires creating an access key for that inbox in Web3Forms; the recipient is not configured in application code. The Web3Forms free tier allows 250 submissions per month at the time of writing. Once the limit is reached, submissions stop until the next month and the forms show a direct-contact fallback.
+
+Contact enquiries require name, organisation, phone, email, and service. Demo requests require name, email, phone, organisation, and designation. The forms share one phone and email validation module. Each submission receives a client-generated reference ID shown on screen and included in the email.
+
+The default setup does not send an auto-reply to the submitter or send from the company domain. Honeypot filtering is enabled; hCaptcha can be added later in the Web3Forms dashboard if spam appears.
 
 ## Images
 

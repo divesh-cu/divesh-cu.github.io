@@ -6,6 +6,12 @@ import {
   submitDemoRequest,
   type DemoRequestPayload,
 } from '@/services/demoRequest';
+import {
+  isValidEmail,
+  isValidPhone,
+  isWithinMaxLength,
+  LIMITS,
+} from '@/utils/validation';
 
 type DemoRequestErrors = Partial<Record<keyof DemoRequestPayload, string>>;
 
@@ -16,37 +22,59 @@ const initialValues: DemoRequestPayload = {
   organisation: '',
   designation: '',
   message: '',
+  botcheck: '',
 };
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^\+?[\d\s()-]+$/;
 
 function validate(values: DemoRequestPayload): DemoRequestErrors {
   const errors: DemoRequestErrors = {};
-  if (values.name.trim().length < 2) {
+  const name = values.name.trim();
+  if (!name) {
     errors.name = 'Enter your full name.';
+  } else if (name.length < LIMITS.name.min) {
+    errors.name = 'Name must be at least 2 characters.';
+  } else if (name.length > LIMITS.name.max) {
+    errors.name = 'Name must be 80 characters or fewer.';
   }
-  if (!emailPattern.test(values.email.trim())) {
+  if (!values.email.trim()) {
+    errors.email = 'Enter your work email address.';
+  } else if (!isValidEmail(values.email)) {
     errors.email = 'Enter a valid work email address.';
   }
-  const phoneDigits = values.phone.replace(/\D/g, '');
-  if (
-    !phonePattern.test(values.phone.trim()) ||
-    phoneDigits.length < 10 ||
-    phoneDigits.length > 15
-  ) {
+  if (!values.phone.trim()) {
+    errors.phone = 'Enter a phone number.';
+  } else if (!isValidPhone(values.phone)) {
     errors.phone = 'Enter a valid phone number, including country code if needed.';
   }
-  if (!values.organisation.trim()) {
+  const organisation = values.organisation.trim();
+  if (!organisation) {
     errors.organisation = 'Enter your hospital or healthcare organization.';
+  } else if (organisation.length < LIMITS.organisation.min) {
+    errors.organisation = 'Organisation must be at least 2 characters.';
+  } else if (organisation.length > LIMITS.organisation.max) {
+    errors.organisation = 'Organisation must be 120 characters or fewer.';
   }
-  if (!values.designation.trim()) {
+  const designation = values.designation.trim();
+  if (!designation) {
     errors.designation = 'Enter your designation.';
+  } else if (designation.length < LIMITS.designation.min) {
+    errors.designation = 'Designation must be at least 2 characters.';
+  } else if (designation.length > LIMITS.designation.max) {
+    errors.designation = 'Designation must be 100 characters or fewer.';
+  }
+  if (
+    values.message.trim() &&
+    !isWithinMaxLength(values.message, LIMITS.message.max)
+  ) {
+    errors.message = 'Message must be 1000 characters or fewer.';
   }
   return errors;
 }
 
-export function RequestDemoForm() {
+export function RequestDemoForm({
+  onSuccess,
+}: {
+  onSuccess?: (reference: string) => void;
+}) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<DemoRequestErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -71,9 +99,22 @@ export function RequestDemoForm() {
 
     setSubmitting(true);
     try {
-      const result = await submitDemoRequest(values);
+      const result = await submitDemoRequest({
+        ...values,
+        name: values.name.trim(),
+        email: values.email.trim(),
+        phone: values.phone.trim(),
+        organisation: values.organisation.trim(),
+        designation: values.designation.trim(),
+        message: values.message.trim(),
+        botcheck: values.botcheck,
+      });
       if (result.ok) {
-        setReference(result.reference);
+        if (onSuccess) {
+          onSuccess(result.reference);
+        } else {
+          setReference(result.reference);
+        }
       } else {
         setServerError(result.error);
       }
@@ -91,28 +132,55 @@ export function RequestDemoForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <input
+        type="checkbox"
+        name="botcheck"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        checked={Boolean(values.botcheck)}
+        onChange={(event) =>
+          setValues((current) => ({
+            ...current,
+            botcheck: event.target.checked ? 'on' : '',
+          }))
+        }
+        style={{ display: 'none' }}
+      />
       {serverError && (
         <Alert
           fade={false}
           color="warning"
           role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-900"
+          className="rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-950"
         >
-          <p>{serverError}</p>
-          <p className="mt-1">
-            You can reach us at{' '}
-            <a className="font-semibold underline" href={`mailto:${contact.email}`}>
-              {contact.email}
-            </a>{' '}
-            or call{' '}
-            <a
-              className="font-semibold underline"
-              href={`tel:${contact.phones[0].tel}`}
-            >
-              {contact.phones[0].display}
-            </a>
-            .
-          </p>
+          <div className="flex items-start gap-3">
+            <Icon
+              name="bi-exclamation-triangle-fill"
+              className="mt-0.5 shrink-0 text-amber-600"
+            />
+            <div>
+              <p className="font-semibold">We couldn&apos;t send your request</p>
+              <p className="mt-1">{serverError}</p>
+              <p className="mt-2">
+                You can reach us at{' '}
+                <a
+                  className="font-semibold underline"
+                  href={`mailto:${contact.email}`}
+                >
+                  {contact.email}
+                </a>{' '}
+                or call{' '}
+                <a
+                  className="font-semibold underline"
+                  href={`tel:${contact.phones[0].tel}`}
+                >
+                  {contact.phones[0].display}
+                </a>
+                .
+              </p>
+            </div>
+          </div>
         </Alert>
       )}
 
@@ -137,6 +205,7 @@ export function RequestDemoForm() {
             aria-describedby={errors.name ? 'demo-name-error' : undefined}
             className={inputClass}
             placeholder="Your full name"
+            maxLength={LIMITS.name.max}
             required
           />
           {errors.name && (
@@ -162,6 +231,7 @@ export function RequestDemoForm() {
             aria-describedby={errors.email ? 'demo-email-error' : undefined}
             className={inputClass}
             placeholder="you@organization.com"
+            maxLength={LIMITS.email.max}
             required
           />
           {errors.email && (
@@ -187,6 +257,7 @@ export function RequestDemoForm() {
             aria-describedby={errors.phone ? 'demo-phone-error' : undefined}
             className={inputClass}
             placeholder="+91 98765 43210"
+            maxLength={LIMITS.phone.maxChars}
             required
           />
           {errors.phone && (
@@ -216,6 +287,7 @@ export function RequestDemoForm() {
             }
             className={inputClass}
             placeholder="Organization name"
+            maxLength={LIMITS.organisation.max}
             required
           />
           {errors.organisation && (
@@ -248,6 +320,7 @@ export function RequestDemoForm() {
           }
           className={inputClass}
           placeholder="e.g. Radiology Head, Centre Manager"
+          maxLength={LIMITS.designation.max}
           required
         />
         {errors.designation && (
@@ -267,9 +340,17 @@ export function RequestDemoForm() {
           rows={3}
           value={values.message}
           onChange={setField('message')}
+          maxLength={LIMITS.message.max}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? 'demo-message-error' : undefined}
           className={`${inputClass} resize-y`}
           placeholder="What would you like to explore in a demo?"
         />
+        {errors.message && (
+          <p id="demo-message-error" className="mt-1 text-xs text-red-600">
+            {errors.message}
+          </p>
+        )}
       </div>
 
       <button
@@ -277,12 +358,11 @@ export function RequestDemoForm() {
         disabled={submitting}
         className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {submitting ? 'Checking availability…' : 'Submit demo request'}
+        {submitting ? 'Submitting…' : 'Submit demo request'}
         <Icon name="bi-arrow-right" />
       </button>
       <p className="text-center text-xs leading-relaxed text-brand-muted">
-        We won&apos;t show a submission confirmation unless a request service is
-        connected.
+        We typically respond within one business day.
       </p>
     </form>
   );

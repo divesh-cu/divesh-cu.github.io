@@ -5,9 +5,14 @@ import { RequestDemoForm } from '@/components/RequestDemoForm';
 interface RequestDemoModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess: (reference: string) => void;
 }
 
-export function RequestDemoModal({ isOpen, onClose }: RequestDemoModalProps) {
+export function RequestDemoModal({
+  isOpen,
+  onClose,
+  onSuccess,
+}: RequestDemoModalProps) {
   return (
     <Modal
       isOpen={isOpen}
@@ -37,7 +42,7 @@ export function RequestDemoModal({ isOpen, onClose }: RequestDemoModalProps) {
         </button>
       </div>
       <div className="modal-body">
-        <RequestDemoForm />
+        <RequestDemoForm onSuccess={onSuccess} />
       </div>
     </Modal>
   );

@@ -4,11 +4,17 @@ import { cn } from '@/utils/cn';
 import { contact } from '@/data/contact';
 import { submitEnquiry, type EnquiryPayload } from '@/services/enquiry';
 import { Icon } from '@/components/Icon';
+import {
+  isValidEmail,
+  isValidPhone,
+  isWithinMaxLength,
+  LIMITS,
+} from '@/utils/validation';
 
 export interface ContactFormProps {
   variant?: 'full' | 'compact';
   className?: string;
-  onSuccess?: () => void;
+  onSuccess?: (reference: string) => void;
   initialService?: string;
 }
 
@@ -25,29 +31,67 @@ const emptyValues: Values = {
   service: '',
   contactMethod: 'Email',
   message: '',
+  botcheck: '',
 };
-
-const phonePattern = /^\+?[\d\s-]{10,15}$/;
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validate(values: Values, variant: 'full' | 'compact'): Errors {
   const errors: Errors = {};
-  if (!values.name.trim() || values.name.trim().length < 2) {
+  const name = values.name.trim();
+  if (!name) {
     errors.name = 'Please enter your name.';
+  } else if (name.length < LIMITS.name.min) {
+    errors.name = 'Name must be at least 2 characters.';
+  } else if (name.length > LIMITS.name.max) {
+    errors.name = 'Name must be 80 characters or fewer.';
   }
-  if (variant === 'full' && !values.organisation.trim()) {
+
+  const organisation = values.organisation.trim();
+  if (!organisation) {
     errors.organisation = 'Please enter your hospital or diagnostic centre.';
+  } else if (organisation.length < LIMITS.organisation.min) {
+    errors.organisation = 'Organisation must be at least 2 characters.';
+  } else if (organisation.length > LIMITS.organisation.max) {
+    errors.organisation = 'Organisation must be 120 characters or fewer.';
   }
+
   if (!values.phone.trim()) {
     errors.phone = 'Please enter a phone number.';
-  } else if (!phonePattern.test(values.phone.trim())) {
-    errors.phone = 'Please enter a valid phone number.';
+  } else if (!isValidPhone(values.phone)) {
+    errors.phone = 'Please enter a valid phone number (10–15 digits).';
   }
-  if (values.email.trim() && !emailPattern.test(values.email.trim())) {
+
+  if (!values.email.trim()) {
+    errors.email = 'Please enter your email address.';
+  } else if (!isValidEmail(values.email)) {
     errors.email = 'Please enter a valid email address.';
   }
-  if (!values.service) {
+
+  if (
+    !values.service ||
+    !contact.enquiryServices.some((service) => service.value === values.service)
+  ) {
     errors.service = 'Please select a service.';
+  }
+
+  if (
+    variant === 'full' &&
+    values.designation.trim() &&
+    !isWithinMaxLength(values.designation, LIMITS.designation.max)
+  ) {
+    errors.designation = 'Designation must be 100 characters or fewer.';
+  }
+  if (
+    variant === 'full' &&
+    values.city.trim() &&
+    !isWithinMaxLength(values.city, LIMITS.city.max)
+  ) {
+    errors.city = 'City must be 80 characters or fewer.';
+  }
+  if (
+    values.message.trim() &&
+    !isWithinMaxLength(values.message, LIMITS.message.max)
+  ) {
+    errors.message = 'Message must be 1000 characters or fewer.';
   }
   return errors;
 }
@@ -75,6 +119,7 @@ export function ContactForm({
   ) => {
     const value = event.target.value;
     setValues((prev) => ({ ...prev, [field]: value }));
+    setServerError(null);
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
@@ -89,12 +134,26 @@ export function ContactForm({
     setSubmitting(true);
     setServerError(null);
     try {
-      const result = await submitEnquiry({ ...values, service: values.service });
+      const result = await submitEnquiry({
+        ...values,
+        name: values.name.trim(),
+        organisation: values.organisation.trim(),
+        designation: values.designation.trim(),
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+        city: values.city.trim(),
+        service: values.service.trim(),
+        contactMethod: values.contactMethod.trim(),
+        message: values.message.trim(),
+        formVariant: variant,
+        botcheck: values.botcheck,
+      });
       if (result.ok) {
-        setSubmitted(true);
-        setReferenceId(result.id);
         if (onSuccess) {
-          window.setTimeout(onSuccess, 2200);
+          onSuccess(result.id);
+        } else {
+          setSubmitted(true);
+          setReferenceId(result.id);
         }
       } else {
         setServerError(result.error);
@@ -145,10 +204,55 @@ export function ContactForm({
       className={cn('space-y-4', className)}
     >
       {serverError && (
-        <Alert color="danger" className="rounded-xl border border-red-200 bg-red-50 text-sm text-red-700">
-          {serverError}
+        <Alert
+          color="warning"
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-950"
+        >
+          <div className="flex items-start gap-3">
+            <Icon
+              name="bi-exclamation-triangle-fill"
+              className="mt-0.5 shrink-0 text-amber-600"
+            />
+            <div>
+              <p className="font-semibold">We couldn&apos;t send your enquiry</p>
+              <p className="mt-1">{serverError}</p>
+              <p className="mt-2">
+                You can reach us at{' '}
+                <a
+                  className="font-semibold underline"
+                  href={`mailto:${contact.email}`}
+                >
+                  {contact.email}
+                </a>{' '}
+                or call{' '}
+                <a
+                  className="font-semibold underline"
+                  href={`tel:${contact.phones[0].tel}`}
+                >
+                  {contact.phones[0].display}
+                </a>
+                .
+              </p>
+            </div>
+          </div>
         </Alert>
       )}
+      <input
+        type="checkbox"
+        name="botcheck"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        checked={Boolean(values.botcheck)}
+        onChange={(event) =>
+          setValues((prev) => ({
+            ...prev,
+            botcheck: event.target.checked ? 'on' : '',
+          }))
+        }
+        style={{ display: 'none' }}
+      />
 
       <FormGroup>
         <Label for={`${idPrefix}-enquiry-name`} className="text-sm font-semibold text-brand-navy">
@@ -160,13 +264,16 @@ export function ContactForm({
           type="text"
           autoComplete="name"
           placeholder="Your full name"
+          required
+          maxLength={LIMITS.name.max}
+          aria-describedby={errors.name ? `${idPrefix}-enquiry-name-error` : undefined}
           value={values.name}
           invalid={Boolean(errors.name)}
           onChange={setField('name')}
           className={cn(fieldClass, errors.name && invalidClass)}
         />
         {errors.name && (
-          <FormFeedback className="mt-1 text-xs text-red-600">{errors.name}</FormFeedback>
+          <FormFeedback id={`${idPrefix}-enquiry-name-error`} className="mt-1 text-xs text-red-600">{errors.name}</FormFeedback>
         )}
       </FormGroup>
 
@@ -176,7 +283,7 @@ export function ContactForm({
           className="text-sm font-semibold text-brand-navy"
         >
           Hospital / Diagnostic Centre
-          {!compact && <span aria-hidden="true" className="text-red-500"> *</span>}
+          <span aria-hidden="true" className="text-red-500"> *</span>
         </Label>
         <Input
           id={`${idPrefix}-enquiry-organisation`}
@@ -184,13 +291,16 @@ export function ContactForm({
           type="text"
           autoComplete="organization"
           placeholder="Institution name"
+          required
+          maxLength={LIMITS.organisation.max}
+          aria-describedby={errors.organisation ? `${idPrefix}-enquiry-organisation-error` : undefined}
           value={values.organisation}
           invalid={Boolean(errors.organisation)}
           onChange={setField('organisation')}
           className={cn(fieldClass, errors.organisation && invalidClass)}
         />
         {errors.organisation && (
-          <FormFeedback className="mt-1 text-xs text-red-600">
+          <FormFeedback id={`${idPrefix}-enquiry-organisation-error`} className="mt-1 text-xs text-red-600">
             {errors.organisation}
           </FormFeedback>
         )}
@@ -208,9 +318,17 @@ export function ContactForm({
             autoComplete="organization-title"
             placeholder="e.g. Radiology Head, Centre Manager"
             value={values.designation}
+            maxLength={LIMITS.designation.max}
+            invalid={Boolean(errors.designation)}
+            aria-describedby={errors.designation ? `${idPrefix}-enquiry-designation-error` : undefined}
             onChange={setField('designation')}
             className={fieldClass}
           />
+          {errors.designation && (
+            <FormFeedback id={`${idPrefix}-enquiry-designation-error`} className="mt-1 text-xs text-red-600">
+              {errors.designation}
+            </FormFeedback>
+          )}
         </FormGroup>
       )}
 
@@ -227,18 +345,21 @@ export function ContactForm({
             autoComplete="tel"
             placeholder="10-digit mobile number"
             value={values.phone}
+            required
+            maxLength={LIMITS.phone.maxChars}
+            aria-describedby={errors.phone ? `${idPrefix}-enquiry-phone-error` : undefined}
             invalid={Boolean(errors.phone)}
             onChange={setField('phone')}
             className={cn(fieldClass, errors.phone && invalidClass)}
           />
           {errors.phone && (
-            <FormFeedback className="mt-1 text-xs text-red-600">{errors.phone}</FormFeedback>
+            <FormFeedback id={`${idPrefix}-enquiry-phone-error`} className="mt-1 text-xs text-red-600">{errors.phone}</FormFeedback>
           )}
         </FormGroup>
 
         <FormGroup>
           <Label for={`${idPrefix}-enquiry-email`} className="text-sm font-semibold text-brand-navy">
-            Email
+            Email <span aria-hidden="true" className="text-red-500">*</span>
           </Label>
           <Input
             id={`${idPrefix}-enquiry-email`}
@@ -248,12 +369,15 @@ export function ContactForm({
             autoComplete="email"
             placeholder="you@institution.com"
             value={values.email}
+            required
+            maxLength={LIMITS.email.max}
+            aria-describedby={errors.email ? `${idPrefix}-enquiry-email-error` : undefined}
             invalid={Boolean(errors.email)}
             onChange={setField('email')}
             className={cn(fieldClass, errors.email && invalidClass)}
           />
           {errors.email && (
-            <FormFeedback className="mt-1 text-xs text-red-600">{errors.email}</FormFeedback>
+            <FormFeedback id={`${idPrefix}-enquiry-email-error`} className="mt-1 text-xs text-red-600">{errors.email}</FormFeedback>
           )}
         </FormGroup>
       </div>
@@ -270,9 +394,17 @@ export function ContactForm({
             autoComplete="address-level2"
             placeholder="City"
             value={values.city}
+            maxLength={LIMITS.city.max}
+            invalid={Boolean(errors.city)}
+            aria-describedby={errors.city ? `${idPrefix}-enquiry-city-error` : undefined}
             onChange={setField('city')}
             className={fieldClass}
           />
+          {errors.city && (
+            <FormFeedback id={`${idPrefix}-enquiry-city-error`} className="mt-1 text-xs text-red-600">
+              {errors.city}
+            </FormFeedback>
+          )}
         </FormGroup>
       )}
 
@@ -285,6 +417,8 @@ export function ContactForm({
           name="service"
           type="select"
           value={values.service}
+          required
+          aria-describedby={errors.service ? `${idPrefix}-enquiry-service-error` : undefined}
           invalid={Boolean(errors.service)}
           onChange={setField('service')}
           className={cn(fieldClass, 'appearance-none', errors.service && invalidClass)}
@@ -299,7 +433,7 @@ export function ContactForm({
           ))}
         </Input>
         {errors.service && (
-          <FormFeedback className="mt-1 text-xs text-red-600">{errors.service}</FormFeedback>
+          <FormFeedback id={`${idPrefix}-enquiry-service-error`} className="mt-1 text-xs text-red-600">{errors.service}</FormFeedback>
         )}
       </FormGroup>
 
@@ -334,9 +468,17 @@ export function ContactForm({
           rows={compact ? 2 : 4}
           placeholder="Tell us a little about your reporting requirements."
           value={values.message}
+          maxLength={LIMITS.message.max}
+          invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? `${idPrefix}-enquiry-message-error` : undefined}
           onChange={setField('message')}
           className={cn(fieldClass, 'resize-none')}
         />
+        {errors.message && (
+          <FormFeedback id={`${idPrefix}-enquiry-message-error`} className="mt-1 text-xs text-red-600">
+            {errors.message}
+          </FormFeedback>
+        )}
       </FormGroup>
 
       <button
